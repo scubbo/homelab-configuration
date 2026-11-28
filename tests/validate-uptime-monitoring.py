@@ -31,4 +31,29 @@ assert """- sourceLabels:
         regex: jellyfin.scubbo.org
         action: drop""" in rendered
 
+assert """- sourceLabels:
+        - __meta_kubernetes_ingress_host
+        regex: seer.scubbo.org
+        action: drop""" in rendered
+assert "name: uptime-monitoring-seer-public" not in rendered
+
+seer_rendered = subprocess.run(
+    [
+        "helm",
+        "template",
+        "uptime-monitoring",
+        chart_path,
+        "--set",
+        "externalTargets.enabled=true",
+        "--set",
+        "externalTargets.seer.enabled=true",
+    ],
+    check=True,
+    capture_output=True,
+    text=True,
+).stdout
+assert "name: uptime-monitoring-seer-public" in seer_rendered
+assert '"https://seer.scubbo.org/"' in seer_rendered
+assert "name: uptime-monitoring-jellyfin-public" in seer_rendered
+
 print("Uptime monitoring renders the external Jellyfin HTTPS probe and scoped alerts.")
