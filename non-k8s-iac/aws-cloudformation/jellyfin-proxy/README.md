@@ -153,28 +153,28 @@ during initialization; the public NPM host must not be enabled until setup is
 complete.
 
 After confirming a current NPM backup, create a DNS-only Cloudflare `A` record
-for `seer.scubbo.org` pointing to this stack's Elastic IP. Using the existing
+for `seerr.scubbo.org` pointing to this stack's Elastic IP. Using the existing
 SSM port-forward to NPM, request a Let's Encrypt HTTP-01 certificate for
-`seer.scubbo.org` under SSL Certificates before creating the proxy host.
+`seerr.scubbo.org` under SSL Certificates before creating the proxy host.
 Keep TCP 80 public for issuance and renewal. Then create a separate Proxy Host:
 
 | NPM field | Value |
 | --- | --- |
-| Domain Names | `seer.scubbo.org` |
+| Domain Names | `seerr.scubbo.org` |
 | Scheme | `http` |
-| Forward Hostname / IP | `seer.avril` |
+| Forward Hostname / IP | `seerr.avril` |
 | Forward Port | `80` |
 | Websockets Support | Enabled |
-| SSL Certificate | The `seer.scubbo.org` certificate |
+| SSL Certificate | The `seerr.scubbo.org` certificate |
 | Force SSL | Enabled |
 
 NPM must preserve the original `Host` header; Traefik routes both
-`seer.scubbo.org` and `seer.avril` to Seerr. From the EC2 host via SSM, verify
+`seerr.scubbo.org` and `seerr.avril` to Seerr. From the EC2 host via SSM, verify
 the public-host route before enabling the proxy:
 
 ```bash
 curl --fail --connect-timeout 10 --max-time 30 \
-  -H 'Host: seer.scubbo.org' http://seer.avril/api/v1/settings/public
+  -H 'Host: seerr.scubbo.org' http://seerr.avril/api/v1/settings/public
 ```
 
 Verify the trusted HTTPS certificate and a Jellyfin user login from an external

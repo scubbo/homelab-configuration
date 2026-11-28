@@ -3,8 +3,7 @@
 Seerr handles Jellyfin movie and series requests through Radarr and Sonarr.
 The ArgoCD application is `seerr`; the official Helm chart is pinned in
 `app-of-apps/seerr.jsonnet`. The image is pinned to Seerr v3.5.2 and its
-digest. The name of the application is **Seerr**, while both hostnames use
-the requested spelling **seer**. Chart 3.11.0 defaults to the older v3.5.1
+digest. Chart 3.11.0 defaults to the older v3.5.1
 image; the explicit v3.5.2 pin includes upstream security fixes.
 
 Seerr's configuration, database, and integration credentials live in the
@@ -45,7 +44,7 @@ Do not put its contents or the service API keys in Git.
    each service as its default. Enable the existing-media scans. Choose
    automatic search deliberately; enabling it causes approved requests to
    initiate searches.
-5. Set the application URL to `https://seer.scubbo.org`. Enable Jellyfin
+5. Set the application URL to `https://seerr.scubbo.org`. Enable Jellyfin
    sign-in and either import the intended Jellyfin users or allow new Jellyfin
    sign-ins. Give users movie and series request permissions, set appropriate
    quotas, and do not grant administration or automatic approval by default.
@@ -67,11 +66,11 @@ After initialization, follow the Seerr upstream section of the
 [EC2 proxy runbook](../non-k8s-iac/aws-cloudformation/jellyfin-proxy/README.md#seerr-upstream).
 Nginx Proxy Manager and Cloudflare are configured separately from this chart;
 merging the PR does not create their proxy host, certificate, or DNS record.
-The chart's internal ingress accepts both `seer.avril` and `seer.scubbo.org`
+The chart's internal ingress accepts both `seerr.avril` and `seerr.scubbo.org`
 because NPM forwards the public hostname in the HTTP Host header.
 
 After external HTTPS and a normal-user login work, enable
-`externalTargets.seer.enabled` in `charts/uptime-monitoring/values.yaml` via a
+`externalTargets.seerr.enabled` in `charts/uptime-monitoring/values.yaml` via a
 reviewed GitOps change. Its dedicated probe validates the public certificate;
 the internal ingress probe cannot verify the EC2 proxy or its certificate.
 

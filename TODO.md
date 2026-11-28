@@ -8,7 +8,7 @@ Scattered TODOs that either don't belong in any particular application, or that 
 - [X] Move Readarr config onto `iscsi` (NFS seems not to play nice with SQLite), then use [rreading-glasses](https://github.com/blampe/rreading-glasses#usage)
 - [ ] MySQL database for Ombi
 - [ ] Review and secure or retire the running Ombi instance after Seerr is verified; its setup wizard is incomplete and its first-admin setup may be reachable on the internal network.
-- [ ] After `seer.scubbo.org` is live and verified, enable `externalTargets.seer.enabled` in the uptime monitoring chart.
+- [ ] After `seerr.scubbo.org` is live and verified, enable `externalTargets.seerr.enabled` in the uptime monitoring chart.
 - [ ] Protect the Seerr config PVC with backups and test an isolated restore before relying on it.
 - [X] Correct the names back from "Overseerr" to "Ombi" - turns out I forgot to swap the images in the first place!
 - [ ] Integrate Vault with Kubernetes secrets using Vault Secrets Operator (see [docs/todo/vault-to-k8s-secrets.md](docs/todo/vault-to-k8s-secrets.md))

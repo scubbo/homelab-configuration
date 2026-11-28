@@ -27,7 +27,7 @@ Do **not** store secret material, private keys, API tokens, recovery codes, or c
 | `avril` | Internal homelab DNS suffix | OPNsense Unbound via external-dns | Not a public DNS zone. |
 | `scubbo.org` | External DNS zone | Cloudflare | Public records are managed according to each service's exposure method. |
 | `jellyfin.scubbo.org` | External Jellyfin endpoint | Cloudflare DNS → EC2 Jellyfin proxy | DNS-only `A` record targets replacement Elastic IP `34.231.142.91`. Cloudflare proxying video traffic is forbidden. TLS terminates in Nginx Proxy Manager on the EC2 proxy. |
-| `seer.scubbo.org` | Planned external Seerr endpoint | Cloudflare DNS → EC2 Jellyfin proxy → `seer.avril` | Create the DNS-only record and NPM host only after private initialization. NPM owns the TLS certificate; preserve the public Host header for Traefik routing. |
+| `seerr.scubbo.org` | Planned external Seerr endpoint | Cloudflare DNS → EC2 Jellyfin proxy → `seerr.avril` | Create the DNS-only record and NPM host only after private initialization. NPM owns the TLS certificate; preserve the public Host header for Traefik routing. |
 | `auth.scubbo.org`, `argo.scubbo.org`, `yt-dlp-aas.scubbo.org`, `openclaw.scubbo.org` | Kubernetes Ingress endpoints | Cloudflare DNS → Traefik | Certificates are managed by cert-manager / Let's Encrypt. |
 | `blog.scubbo.org`, `immich.scubbo.org`, `wedding-media.scubbo.org`, `pl8calcul8.scubbo.org` | Cloudflare Tunnel endpoints | Cloudflare Tunnel | Tunnel routing is declared in `charts/cloudflared/values.yaml`. |
 
@@ -50,6 +50,6 @@ Do **not** store secret material, private keys, API tokens, recovery codes, or c
 | --- | --- | --- |
 | Kubernetes services | Prometheus, Blackbox Exporter, Alertmanager | Ingress discovery covers Traefik endpoints. |
 | Jellyfin public HTTPS endpoint | Dedicated static Blackbox probe | Independently probes `https://jellyfin.scubbo.org/web/`; generic Ingress discovery excludes the public hostname because it now traverses the EC2 proxy. Includes availability and certificate-expiry alerts. |
-| Seerr public HTTPS endpoint | Optional dedicated static Blackbox probe | Enable `externalTargets.seer.enabled` after `https://seer.scubbo.org/` is verified; the default is disabled to avoid alerts before public setup. |
+| Seerr public HTTPS endpoint | Optional dedicated static Blackbox probe | Enable `externalTargets.seerr.enabled` after `https://seerr.scubbo.org/` is verified; the default is disabled to avoid alerts before public setup. |
 | Jellyfin proxy state | AWS Backup recovery point and deletion snapshots | Isolated restoration drill passed on 2026-10-05. Repeat after material changes to backup, storage, NPM, or recovery infrastructure. |
 | Jellyfin proxy AWS infrastructure alerts | Dedicated SNS topic with email subscription | EC2 status-check, AWS Backup, and Tailscale auth-key expiry events email `scubbojj@gmail.com` after subscription confirmation. Grafana ingestion is a planned follow-up. |

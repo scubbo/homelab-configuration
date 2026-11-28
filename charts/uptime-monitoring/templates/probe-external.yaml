@@ -1,7 +1,7 @@
 {{- if .Values.externalTargets.enabled }}
 {{- $targets := .Values.externalTargets.targets }}
-{{- if .Values.externalTargets.seer.enabled }}
-{{- $targets = append $targets (dict "name" "seer-public" "url" .Values.externalTargets.seer.url) }}
+{{- if .Values.externalTargets.seerr.enabled }}
+{{- $targets = append $targets (dict "name" "seerr-public" "url" .Values.externalTargets.seerr.url) }}
 {{- end }}
 {{- range $targets }}
 apiVersion: monitoring.coreos.com/v1

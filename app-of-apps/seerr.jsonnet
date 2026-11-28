@@ -31,8 +31,8 @@ appDef.helmApplication(
             enabled: true,
             ingressClassName: "traefik",
             hosts: [
-                { host: "seer.avril", paths: [{ path: "/", pathType: "Prefix" }] },
-                { host: "seer.scubbo.org", paths: [{ path: "/", pathType: "Prefix" }] }
+                { host: "seerr.avril", paths: [{ path: "/", pathType: "Prefix" }] },
+                { host: "seerr.scubbo.org", paths: [{ path: "/", pathType: "Prefix" }] }
             ]
         },
         nodeSelector: {
