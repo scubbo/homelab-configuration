@@ -144,6 +144,45 @@ Before changing public DNS, validate this exact request through SSM:
 curl --fail --location --connect-timeout 10 --max-time 30 http://jellyfin.avril/
 ```
 
+## Seerr upstream
+
+Initialize Seerr and verify its administrator and normal-user sign-ins using
+the [private setup runbook](../../../docs/seerr.md#first-time-setup) **before**
+publishing this host. Seerr's internal ingress is reachable on the home network
+during initialization; the public NPM host must not be enabled until setup is
+complete.
+
+After confirming a current NPM backup, create a DNS-only Cloudflare `A` record
+for `seerr.scubbo.org` pointing to this stack's Elastic IP. Using the existing
+SSM port-forward to NPM, request a Let's Encrypt HTTP-01 certificate for
+`seerr.scubbo.org` under SSL Certificates before creating the proxy host.
+Keep TCP 80 public for issuance and renewal. Then create a separate Proxy Host:
+
+| NPM field | Value |
+| --- | --- |
+| Domain Names | `seerr.scubbo.org` |
+| Scheme | `http` |
+| Forward Hostname / IP | `seerr.avril` |
+| Forward Port | `80` |
+| Websockets Support | Enabled |
+| SSL Certificate | The `seerr.scubbo.org` certificate |
+| Force SSL | Enabled |
+
+NPM must preserve the original `Host` header; Traefik routes both
+`seerr.scubbo.org` and `seerr.avril` to Seerr. From the EC2 host via SSM, verify
+the public-host route before enabling the proxy:
+
+```bash
+curl --fail --connect-timeout 10 --max-time 30 \
+  -H 'Host: seerr.scubbo.org' http://seerr.avril/api/v1/settings/public
+```
+
+Verify the trusted HTTPS certificate and a Jellyfin user login from an external
+network.
+Enable the dedicated Seerr HTTPS probe only after that verification, as
+described in the [Seerr runbook](../../../docs/seerr.md#public-proxy).
+This is a separate NPM proxy host; do not change or interrupt Jellyfin's host.
+
 AWS Backup protects the state volume, but a backup is not a recovery test. The restoration drill on 2026-10-05 passed: the latest recovery point restored to an encrypted 20 GiB volume in `us-east-1c`, and an isolated SSM-only host mounted it with `ro,noload`. The NPM SQLite database contained the Proxy Host and certificate records, and the restored certificate matched `jellyfin.scubbo.org`.
 
 Repeat the following after material changes to backup, storage, NPM, or recovery infrastructure:

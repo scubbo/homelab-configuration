@@ -1,5 +1,9 @@
 {{- if .Values.externalTargets.enabled }}
-{{- range .Values.externalTargets.targets }}
+{{- $targets := .Values.externalTargets.targets }}
+{{- if .Values.externalTargets.seerr.enabled }}
+{{- $targets = append $targets (dict "name" "seerr-public" "url" .Values.externalTargets.seerr.url) }}
+{{- end }}
+{{- range $targets }}
 apiVersion: monitoring.coreos.com/v1
 kind: Probe
 metadata:

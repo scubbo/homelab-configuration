@@ -29,9 +29,13 @@ externalTargets:
   enabled: true
   excludeIngressHosts:
     - jellyfin.scubbo.org
+    - seerr.scubbo.org
   targets:
     - name: jellyfin-public
       url: https://jellyfin.scubbo.org/web/
+  seerr:
+    enabled: false
+    url: https://seerr.scubbo.org/
 
 # Alert configuration
 alerts:
