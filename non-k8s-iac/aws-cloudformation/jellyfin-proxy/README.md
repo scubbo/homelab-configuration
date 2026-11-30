@@ -125,23 +125,6 @@ The bootstrap installs AWS CLI v2 from AWS's archive because the selected Ubuntu
 
 NPM owns the Let's Encrypt HTTP-01 certificate and renews it automatically using its persistent `/data` and `/etc/letsencrypt` state. Keep TCP 80 public and verify both HTTP-01 reachability and external HTTPS after every proxy change.
 
-### Temporary database recovery backup
-
-The NPM password recovery created a root-only SQLite backup at
-`/srv/npm/.npm-recovery-eycem9k9/database.sqlite` on the encrypted state
-volume. It contains sensitive account data and is separate from the AWS Backup
-recovery point. After reviewing its removal and confirming a current completed
-AWS Backup recovery point for `ProxyStateVolume`, access the proxy through
-SSM and remove only this temporary copy:
-
-```bash
-sudo rm -- /srv/npm/.npm-recovery-eycem9k9/database.sqlite
-sudo rmdir -- /srv/npm/.npm-recovery-eycem9k9
-```
-
-Keep the AWS Backup recovery point according to its normal retention policy.
-After removal, update the asset catalogue in a reviewed change.
-
 ## Jellyfin upstream
 
 Use the existing Traefik route as NPM's upstream:
