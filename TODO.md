@@ -7,7 +7,10 @@ Scattered TODOs that either don't belong in any particular application, or that 
 - [X] Try updating Sonarr (if the issue noted in `values.yaml` has been resolved)
 - [X] Move Readarr config onto `iscsi` (NFS seems not to play nice with SQLite), then use [rreading-glasses](https://github.com/blampe/rreading-glasses#usage)
 - [ ] MySQL database for Ombi
-- [ ] Review and secure or retire the running Ombi instance after Seerr is verified; its setup wizard is incomplete and its first-admin setup may be reachable on the internal network.
+- [ ] After ArgoCD applies the Ombi retirement, verify the workload and route are gone and its protected configuration PVC remains bound.
+- [ ] Configure Seerr's Jellyfin external URL and its dedicated Telegram bot; verify admin email and Telegram delivery.
+- [ ] After review and a confirmed AWS Backup recovery point, remove the temporary root-only NPM recovery database and update the asset catalogue.
+- [ ] Investigate declaring EC2 proxy routes alongside Kubernetes applications through GitOps; discuss architecture and migration before implementation.
 - [ ] After `seerr.scubbo.org` is live and verified, enable `externalTargets.seerr.enabled` in the uptime monitoring chart.
 - [ ] Protect the Seerr config PVC with backups and test an isolated restore before relying on it.
 - [X] Correct the names back from "Overseerr" to "Ombi" - turns out I forgot to swap the images in the first place!
