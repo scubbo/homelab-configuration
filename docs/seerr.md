@@ -74,6 +74,33 @@ After external HTTPS and a normal-user login work, enable
 reviewed GitOps change. Its dedicated probe validates the public certificate;
 the internal ingress probe cannot verify the EC2 proxy or its certificate.
 
+## Jellyfin links and notifications
+
+In Seerr's **Settings → Media Server**, set the Jellyfin external URL to
+`https://jellyfin.scubbo.org`. Keep the internal URL set to a reachable
+Jellyfin address. These settings are stored in Seerr's PVC; a GitOps sync does
+not configure them. Verify a **Play on Jellyfin** link from outside the home
+network.
+
+Use a dedicated Telegram bot rather than the Alertmanager bot:
+
+1. Create the bot with [BotFather](https://telegram.me/BotFather), and start a
+   private chat with it or add it to the intended group. Do not put the token
+   in Git or chat. The existing Alertmanager chat ID is in
+   `app-of-apps/o11y/prometheus.jsonnet` if the same destination is intended.
+2. As a Seerr administrator, open **Settings → Notifications → Telegram**.
+   Enable the agent and enter the bot token, bot username, and chat ID. Select
+   **Request Pending Approval**, **Request Automatically Approved**, and
+   **Request Processing Failed**.
+3. Save, send a test, and confirm the message arrives. Test a real request
+   from a different user to verify event delivery. Verify the notification
+   arrives in both Telegram and the configured admin email.
+
+New users require approval by default. Give **Auto-Approve** only to selected
+users in their individual permissions. The admin's email notification settings
+should include **Request Automatically Approved**; auto-approved requests do
+not generate a pending-approval notification.
+
 ## Recovery and retirement
 
 Back up the PVC, including the SQLite database, application settings and any
@@ -81,7 +108,8 @@ stored keys, and test restoring it to an isolated instance before depending on
 it. The EC2 proxy's encrypted NPM state and certificate have separate backup
 and recovery procedures in its runbook.
 
-The existing Ombi deployment and PVC are intentionally unchanged. Its setup
-is incomplete and its initial setup may be reachable on the internal network.
-Review and secure or retire it separately after Seerr is verified; do not
-delete its storage without checking its contents and recovery requirements.
+Ombi is disabled in the arr-stack chart. ArgoCD will prune its workload,
+service, route, and configuration PVC. The backing iSCSI PV has a Delete
+reclaim policy, so its storage will also be deleted. This deletion is
+intentional; the shared media storage is separate. Verify these resources are
+gone after ArgoCD applies the change.

@@ -2,7 +2,10 @@ Expects a secret named `nzbget-creds`, with key `password`
 
 # Supporting services
 
-Ombi, Sonarr, Radarr, and NzbGet do nothing in isolation - you need to hook them up to supporting services to access any data.
+Sonarr, Radarr, and NzbGet do nothing in isolation - you need to hook them up to supporting services to access any data.
+
+Ombi is disabled. ArgoCD will prune its configuration PVC, and its iSCSI
+volume has a Delete reclaim policy; see `docs/seerr.md` for verification.
 
 ## Indexers
 
