@@ -40,6 +40,7 @@ spec:
                   number: {{ $svcPort }}
           {{- end }}
     {{- end }}
+    {{- if .Values.ombi.enabled }}
     - host: ombi.avril
       http:
         paths:
@@ -50,6 +51,7 @@ spec:
                 name: {{ include "arr-stack.fullname" . }}-ombi
                 port:
                   number: {{ .Values.service.port }}
+    {{- end }}
     - host: sonarr.avril
       http:
         paths:

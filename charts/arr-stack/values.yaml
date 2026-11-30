@@ -90,7 +90,7 @@ affinity: {}
 
 # Custom values below here
 ombi:
-  enabled: true
+  enabled: false
   resources:
     requests:
       cpu: 100m
