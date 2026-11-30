@@ -7,7 +7,7 @@ Scattered TODOs that either don't belong in any particular application, or that 
 - [X] Try updating Sonarr (if the issue noted in `values.yaml` has been resolved)
 - [X] Move Readarr config onto `iscsi` (NFS seems not to play nice with SQLite), then use [rreading-glasses](https://github.com/blampe/rreading-glasses#usage)
 - [ ] MySQL database for Ombi
-- [ ] After ArgoCD applies the Ombi retirement, verify the workload and route are gone and its protected configuration PVC remains bound.
+- [ ] After ArgoCD applies the Ombi retirement, verify its workload, route, PVC, and backing volume are gone.
 - [ ] Configure Seerr's Jellyfin external URL and its dedicated Telegram bot; verify admin email and Telegram delivery.
 - [ ] After review and a confirmed AWS Backup recovery point, remove the temporary root-only NPM recovery database and update the asset catalogue.
 - [ ] Investigate declaring EC2 proxy routes alongside Kubernetes applications through GitOps; discuss architecture and migration before implementation.

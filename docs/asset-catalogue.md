@@ -19,7 +19,6 @@ Do **not** store secret material, private keys, API tokens, recovery codes, or c
 | TrueNAS storage hosts (`rassigma.avril`, `rasnu2.avril`) | NFS/iSCSI storage for Kubernetes | Manual appliance configuration and democratic-csi | Kubernetes uses `freenas-nfs-csi` and `freenas-iscsi-csi`; credentials are not stored in this repository. |
 | Jellyfin proxy | Internet-facing EC2 reverse proxy for Jellyfin and Seerr | `non-k8s-iac/aws-cloudformation/jellyfin-proxy/` | Stack `jellyfin-proxy-replacement` currently uses instance `i-0887ba1714b7bed76` and Elastic IP `34.231.142.91`. It accepts the Tailscale route to `192.168.1.0/24` and proxies through Traefik. Use AWS SSM Session Manager, never public SSH. NPM admin access is an SSM port-forward to local port 8181. NPM state is encrypted EBS data with AWS Backup. |
 | Seerr | Jellyfin movie and TV request service | `app-of-apps/seerr.jsonnet` and official Seerr chart | Runs in namespace `seerr` with an iSCSI config PVC. See `docs/seerr.md` for private initialization, integration keys, and recovery. PVC backup and restore must be verified. |
-| Ombi configuration PVC | Retained configuration for Ombi | `charts/arr-stack` | The chart disables the Ombi workload while keeping `arr-stack/arr-stack-ombi-config-iscsi-pvc` declared and protected against ArgoCD prune/delete. The backing PV has reclaim policy Delete; review backups before any manual PVC deletion. |
 
 ## Domains and public exposure
 

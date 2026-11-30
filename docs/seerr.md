@@ -108,9 +108,8 @@ stored keys, and test restoring it to an isolated instance before depending on
 it. The EC2 proxy's encrypted NPM state and certificate have separate backup
 and recovery procedures in its runbook.
 
-Ombi is disabled in the arr-stack chart. Its configuration PVC remains
-declared and protected from ArgoCD pruning and application deletion; the
-backing iSCSI PV has a Delete reclaim policy. Verify the deployment and
-`ombi.avril` route are gone and the PVC is still bound after ArgoCD applies
-the change. Do not delete the PVC without reviewing its contents, backups,
-and recovery requirements.
+Ombi is disabled in the arr-stack chart. ArgoCD will prune its workload,
+service, route, and configuration PVC. The backing iSCSI PV has a Delete
+reclaim policy, so its storage will also be deleted. This deletion is
+intentional; the shared media storage is separate. Verify these resources are
+gone after ArgoCD applies the change.
