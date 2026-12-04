@@ -6,8 +6,7 @@ Scattered TODOs that either don't belong in any particular application, or that 
   - Immich: TLS via cloudflared tunnel (immich.scubbo.org)
 - [X] Try updating Sonarr (if the issue noted in `values.yaml` has been resolved)
 - [X] Move Readarr config onto `iscsi` (NFS seems not to play nice with SQLite), then use [rreading-glasses](https://github.com/blampe/rreading-glasses#usage)
-- [ ] MySQL database for Ombi
-- [ ] After ArgoCD applies the Ombi retirement, verify its workload, route, PVC, and backing volume are gone, then remove its inactive chart definitions in a follow-up.
+- [X] Retire Ombi and remove its chart definitions; the shared media storage remains in use.
 - [ ] Configure Seerr's Jellyfin external URL and its dedicated Telegram bot; verify admin email and Telegram delivery.
 - [ ] Investigate declaring EC2 proxy routes alongside Kubernetes applications through GitOps; discuss architecture and migration before implementation.
 - [ ] After `seerr.scubbo.org` is live and verified, enable `externalTargets.seerr.enabled` in the uptime monitoring chart.
@@ -30,7 +29,7 @@ Scattered TODOs that either don't belong in any particular application, or that 
 - [~] Set up SSO via Authentik (ArgoCD done, Jellyfin/Grafana/others pending)
 - [X] Fully backup and test k3s HA Postgres cluster (see [docs/k3s-ha-postgres/](docs/k3s-ha-postgres/))
 - [ ] Configure CloudNative-PG scheduled backups to S3/MinIO for Immich and Authentik databases
-- [ ] Migrate standalone PostgreSQL apps (Ombi?) to CloudNative-PG
+- [ ] Migrate standalone PostgreSQL apps to CloudNative-PG
 - [ ] Investigate storing democratic-csi Helm values partially in git (non-secret config) with secrets injected separately (Vault, sealed-secrets, or Helm --set flags)
 - [X] Auto-purge Cloudflare cache after publishing a new blog entry (ArgoCD PostSync hook in blog-deployment repo)
 - [ ] Implement selective Cloudflare cache purging (purge only changed URLs instead of everything)
