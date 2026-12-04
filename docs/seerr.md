@@ -108,8 +108,5 @@ stored keys, and test restoring it to an isolated instance before depending on
 it. The EC2 proxy's encrypted NPM state and certificate have separate backup
 and recovery procedures in its runbook.
 
-Ombi is disabled in the arr-stack chart. ArgoCD will prune its workload,
-service, route, and configuration PVC. The backing iSCSI PV has a Delete
-reclaim policy, so its storage will also be deleted. This deletion is
-intentional; the shared media storage is separate. Verify these resources are
-gone after ArgoCD applies the change.
+The shared media directory `/mnt/low-resiliency-with-read-cache/ombi-data/`
+is used by arr-stack and Jellyfin and is separate from Seerr's config PVC.
