@@ -1,21 +1,3 @@
-{{ if .Values.ombi.enabled }}
-apiVersion: v1
-kind: Service
-metadata:
-  name: {{ include "arr-stack.fullname" . }}-ombi
-  labels:
-    {{- include "arr-stack.labels" . | nindent 4 }}
-spec:
-  type: {{ .Values.service.type }}
-  ports:
-    - port: {{ .Values.service.port }}
-      targetPort: 3579
-      protocol: TCP
-  selector:
-    {{- include "arr-stack.selectorLabels" . | nindent 4 }}
-    app.kubernetes.io/component: ombi
----
-{{ end }}
 apiVersion: v1
 kind: Service
 metadata:

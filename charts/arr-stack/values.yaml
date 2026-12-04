@@ -5,9 +5,7 @@
 replicaCount: 1
 
 image:
-  repository: linuxserver/ombi
   pullPolicy: IfNotPresent
-  digest: "sha256:507b2f3fef18177ecc888765dbcd3352f5159ac29d11104e4bdc183826f41fbb"
 
 imagePullSecrets: []
 nameOverride: ""
@@ -37,7 +35,6 @@ securityContext: {}
 
 service:
   type: ClusterIP
-  port: 3579
   sonarrPort: 8989
   radarrPort: 7878
   lidarrPort: 8686
@@ -53,7 +50,6 @@ ingress:
   annotations: {}
     # kubernetes.io/ingress.class: nginx
     # kubernetes.io/tls-acme: "true"
-  hosts: []
   tls: []
   #  - secretName: chart-example-tls
   #    hosts:
@@ -89,16 +85,6 @@ tolerations:
 affinity: {}
 
 # Custom values below here
-ombi:
-  enabled: false
-  resources:
-    requests:
-      cpu: 100m
-      memory: 256Mi
-    limits:
-      cpu: 500m
-      memory: 512Mi
-
 sonarr:
   enabled: true
   tag: "4.0.19.2979-ls322"
