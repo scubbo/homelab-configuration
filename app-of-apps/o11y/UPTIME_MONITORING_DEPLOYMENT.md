@@ -60,7 +60,7 @@ This configuration:
 - Immich (immich.avril)
 - Prometheus (prometheus.avril)
 - Vault (vault.avril)
-- Arr-stack services (ombi.avril, sonarr.avril, radarr.avril, etc.)
+- Arr-stack services (sonarr.avril, radarr.avril, etc.)
 - Any other service with a Traefik Ingress
 
 ## Alerts Configured
