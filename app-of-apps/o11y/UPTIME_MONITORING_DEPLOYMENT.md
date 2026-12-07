@@ -169,8 +169,8 @@ sum(rate(container_cpu_cfs_periods_total{namespace="prometheus",pod=~"blackbox-e
 avg_over_time(probe_success{job="probe/prometheus/uptime-monitoring-jellyfin-public"}[10m])
 ```
 
-Also review exporter memory usage and pod health-check events. Before enabling
-the public Seerr probe, forward the exporter in one terminal:
+Also review exporter memory usage and pod health-check events. To verify the
+public Seerr route from the exporter, forward it in one terminal:
 
 ```bash
 kubectl -n prometheus port-forward svc/blackbox-exporter-prometheus-blackbox-exporter 9115:9115
@@ -181,7 +181,7 @@ In another terminal, test the public Seerr endpoint from the exporter:
 ```bash
 curl -fsSG http://127.0.0.1:9115/probe \
   --data-urlencode 'module=http_2xx_https' \
-  --data-urlencode 'target=https://seerr.scubbo.org/api/v1/settings/public' \
+  --data-urlencode 'target=https://seerr.scubbo.org' \
   | grep -E '^probe_(success|http_status_code|ssl_earliest_cert_expiry) '
 ```
 

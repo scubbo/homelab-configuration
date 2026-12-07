@@ -35,9 +35,16 @@ assert """- sourceLabels:
         - __meta_kubernetes_ingress_host
         regex: seerr.scubbo.org
         action: drop""" in rendered
-assert "name: uptime-monitoring-seerr-public" not in rendered
+seerr_probe = next(
+    document for document in rendered.split("---")
+    if "name: uptime-monitoring-seerr-public" in document
+)
+assert "module: http_2xx_https" in seerr_probe
+assert '"https://seerr.scubbo.org"' in seerr_probe
+assert 'host: "seerr.scubbo.org"' in seerr_probe
+assert "probe_scope: external" in seerr_probe
 
-seerr_rendered = subprocess.run(
+seerr_disabled = subprocess.run(
     [
         "helm",
         "template",
@@ -46,14 +53,13 @@ seerr_rendered = subprocess.run(
         "--set",
         "externalTargets.enabled=true",
         "--set",
-        "externalTargets.seerr.enabled=true",
+        "externalTargets.seerr.enabled=false",
     ],
     check=True,
     capture_output=True,
     text=True,
 ).stdout
-assert "name: uptime-monitoring-seerr-public" in seerr_rendered
-assert '"https://seerr.scubbo.org/"' in seerr_rendered
-assert "name: uptime-monitoring-jellyfin-public" in seerr_rendered
+assert "name: uptime-monitoring-seerr-public" not in seerr_disabled
+assert "name: uptime-monitoring-jellyfin-public" in seerr_disabled
 
-print("Uptime monitoring renders the external Jellyfin HTTPS probe and scoped alerts.")
+print("Uptime monitoring renders the public Jellyfin and Seerr probes and scoped alerts.")

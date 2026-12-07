@@ -69,10 +69,9 @@ merging the PR does not create their proxy host, certificate, or DNS record.
 The chart's internal ingress accepts both `seerr.avril` and `seerr.scubbo.org`
 because NPM forwards the public hostname in the HTTP Host header.
 
-After external HTTPS and a normal-user login work, enable
-`externalTargets.seerr.enabled` in `charts/uptime-monitoring/values.yaml` via a
-reviewed GitOps change. Its dedicated probe validates the public certificate;
-the internal ingress probe cannot verify the EC2 proxy or its certificate.
+The dedicated public HTTPS probe validates the EC2 proxy and certificate. After
+deployment, verify its availability and certificate-expiry metrics in
+Prometheus; the internal ingress probe cannot verify the public path.
 
 ## Jellyfin links and notifications
 
