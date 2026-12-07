@@ -34,8 +34,8 @@ externalTargets:
     - name: jellyfin-public
       url: https://jellyfin.scubbo.org/web/
   seerr:
-    enabled: false
-    url: https://seerr.scubbo.org/
+    enabled: true
+    url: https://seerr.scubbo.org
 
 # Alert configuration
 alerts:

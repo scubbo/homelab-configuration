@@ -9,8 +9,8 @@ Scattered TODOs that either don't belong in any particular application, or that 
 - [X] Retire Ombi and remove its chart definitions; the shared media storage remains in use.
 - [ ] Configure Seerr's Jellyfin external URL and its dedicated Telegram bot; verify admin email and Telegram delivery.
 - [ ] Investigate declaring EC2 proxy routes alongside Kubernetes applications through GitOps; discuss architecture and migration before implementation.
-- [ ] After `seerr.scubbo.org` is live and verified, enable `externalTargets.seerr.enabled` in the uptime monitoring chart.
-  - First verify Blackbox Exporter is stable after its resource increase: check CPU throttling, memory, restarts, health checks, and existing HTTPS probe success.
+- [X] Enable the public Seerr HTTPS probe after verifying Blackbox Exporter capacity.
+- [ ] After ArgoCD applies the Seerr probe, verify its live success and certificate-expiry metrics and alert routing.
 - [ ] Protect the Seerr config PVC with backups and test an isolated restore before relying on it.
 - [X] Correct the names back from "Overseerr" to "Ombi" - turns out I forgot to swap the images in the first place!
 - [ ] Integrate Vault with Kubernetes secrets using Vault Secrets Operator (see [docs/todo/vault-to-k8s-secrets.md](docs/todo/vault-to-k8s-secrets.md))
