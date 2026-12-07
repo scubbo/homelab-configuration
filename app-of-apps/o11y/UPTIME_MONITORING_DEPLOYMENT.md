@@ -12,7 +12,7 @@ A lightweight HTTP/TCP/ICMP probe service that tests service availability.
 
 - **Chart**: prometheus-community/prometheus-blackbox-exporter v11.2.0
 - **Namespace**: prometheus
-- **Resources**: 10m CPU / 20Mi RAM (requests), 20m CPU / 40Mi RAM (limits)
+- **Resources**: 100m CPU / 128Mi RAM (requests), 500m CPU / 256Mi RAM (limits)
 - **Modules Configured**:
   - `http_2xx`: HTTP probes expecting 2xx status codes
   - `http_2xx_https`: HTTPS probes with TLS validation
@@ -148,6 +148,45 @@ kubectl get prometheusrule -n prometheus | grep uptime
 ```
 
 You should see metrics for all your Traefik Ingresses.
+
+## Verifying exporter capacity
+
+After an exporter resource change, check that the replacement pod is ready and
+does not restart:
+
+```bash
+kubectl -n prometheus get pods -l app.kubernetes.io/name=prometheus-blackbox-exporter
+```
+
+After at least ten minutes, compare CPU throttling and the existing public
+Jellyfin probe in Prometheus:
+
+```promql
+sum(rate(container_cpu_cfs_throttled_periods_total{namespace="prometheus",pod=~"blackbox-exporter.*",container="blackbox-exporter"}[10m]))
+/
+sum(rate(container_cpu_cfs_periods_total{namespace="prometheus",pod=~"blackbox-exporter.*",container="blackbox-exporter"}[10m]))
+
+avg_over_time(probe_success{job="probe/prometheus/uptime-monitoring-jellyfin-public"}[10m])
+```
+
+Also review exporter memory usage and pod health-check events. Before enabling
+the public Seerr probe, forward the exporter in one terminal:
+
+```bash
+kubectl -n prometheus port-forward svc/blackbox-exporter-prometheus-blackbox-exporter 9115:9115
+```
+
+In another terminal, test the public Seerr endpoint from the exporter:
+
+```bash
+curl -fsSG http://127.0.0.1:9115/probe \
+  --data-urlencode 'module=http_2xx_https' \
+  --data-urlencode 'target=https://seerr.scubbo.org/api/v1/settings/public' \
+  | grep -E '^probe_(success|http_status_code|ssl_earliest_cert_expiry) '
+```
+
+Confirm repeated probes report success, HTTP 200, and certificate expiry.
+Stop the port-forward afterward.
 
 ## Viewing Results
 

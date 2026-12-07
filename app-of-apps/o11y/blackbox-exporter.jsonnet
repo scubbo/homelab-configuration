@@ -76,12 +76,12 @@ appDef.helmApplication(
         },
         resources: {
             limits: {
-                cpu: "20m",
-                memory: "40Mi"
+                cpu: "500m",
+                memory: "256Mi"
             },
             requests: {
-                cpu: "10m",
-                memory: "20Mi"
+                cpu: "100m",
+                memory: "128Mi"
             }
         }
     }

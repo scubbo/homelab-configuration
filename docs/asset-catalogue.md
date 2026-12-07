@@ -48,7 +48,7 @@ Do **not** store secret material, private keys, API tokens, recovery codes, or c
 
 | Asset | Coverage | Notes |
 | --- | --- | --- |
-| Kubernetes services | Prometheus, Blackbox Exporter, Alertmanager | Ingress discovery covers Traefik endpoints. |
+| Kubernetes services | Prometheus, Blackbox Exporter, Alertmanager | Ingress discovery covers Traefik endpoints. Verify exporter CPU throttling, memory, restarts and probe success after capacity changes. |
 | Jellyfin public HTTPS endpoint | Dedicated static Blackbox probe | Independently probes `https://jellyfin.scubbo.org/web/`; generic Ingress discovery excludes the public hostname because it now traverses the EC2 proxy. Includes availability and certificate-expiry alerts. |
 | Seerr public HTTPS endpoint | Optional dedicated static Blackbox probe | Enable `externalTargets.seerr.enabled` after `https://seerr.scubbo.org/` is verified; the default is disabled to avoid alerts before public setup. |
 | Jellyfin proxy state | AWS Backup recovery point and deletion snapshots | Isolated restoration drill passed on 2026-10-05. Repeat after material changes to backup, storage, NPM, or recovery infrastructure. |
