@@ -19,6 +19,7 @@ Do **not** store secret material, private keys, API tokens, recovery codes, or c
 | TrueNAS storage hosts (`rassigma.avril`, `rasnu2.avril`) | NFS/iSCSI storage for Kubernetes | Manual appliance configuration and democratic-csi | Kubernetes uses `freenas-nfs-csi` and `freenas-iscsi-csi`; credentials are not stored in this repository. |
 | Jellyfin proxy | Internet-facing EC2 reverse proxy for Jellyfin and Seerr | `non-k8s-iac/aws-cloudformation/jellyfin-proxy/` | Stack `jellyfin-proxy-replacement` currently uses instance `i-0887ba1714b7bed76` and Elastic IP `34.231.142.91`. It accepts the Tailscale route to `192.168.1.0/24` and proxies through Traefik. Use AWS SSM Session Manager, never public SSH. NPM admin access is an SSM port-forward to local port 8181. NPM state is encrypted EBS data with AWS Backup. |
 | Seerr | Jellyfin movie and TV request service | `app-of-apps/seerr.jsonnet` and official Seerr chart | Runs in namespace `seerr` with an iSCSI config PVC. See `docs/seerr.md` for private initialization, integration keys, and recovery. PVC backup and restore must be verified. |
+| Harness Stable | Private AI workbench | `app-of-apps/harness-stable.jsonnet` | Access through a port-forward to its internal Service. Its [5 GiB iSCSI volume](../manifests/harness-stable/) holds the Board, configuration, and worker state. |
 
 ## Domains and public exposure
 
@@ -41,6 +42,7 @@ Do **not** store secret material, private keys, API tokens, recovery codes, or c
 | Jellyfin proxy ACME account and private key | Encrypted NPM state volume | Nginx Proxy Manager | Created and renewed by NPM. Protected by AWS Backup; never export to Git. |
 | Jellyfin metrics API key | Kubernetes Secret `jellyfin/jellyfin-metrics-api-key` | Jellyfin metrics exporter | Rotate in Jellyfin and update the Kubernetes Secret together. |
 | Seerr integration credentials and database | Seerr `seerr-config` PVC | Seerr, Jellyfin, Sonarr, Radarr, Gmail, Telegram after setup | Enter credentials through the setup UI, not Git. Treat PVC backups as sensitive; verify restore and rotate keys at their issuing services if compromised. |
+| Harness Stable credentials | Kubernetes Secret `harness-stable/harness-stable` | Workbench, foreman, and worker | The Gateway credential and the distinct operator and service tokens stay in Kubernetes. Restart the Deployment after rotation. |
 | VPN credentials | Kubernetes Secrets `vpn/gluetun-protonvpn` and `arr-stack/gluetun-protonvpn` | Gluetun | Planned migration to Vault/secret operator remains documented in `docs/todo/vault-to-k8s-secrets.md`. |
 | Kubernetes/ArgoCD administrative credentials | Kubernetes Secrets in `argocd` and k3s configuration | ArgoCD and cluster operators | See `agentic-investigations/2026-07-12-argocd-apps-unknown-expired-cert-and-pat.md` for certificate/PAT expiry behaviour. |
 
