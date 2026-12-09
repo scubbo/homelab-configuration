@@ -1,0 +1,35 @@
+# Harness Stable
+
+Argo CD reads `workbench.yaml` from this directory. It contains the Deployment, internal Service, and volume claim rendered from release `v0.3.1` (Helm chart `0.3.2`). Both Argo and the nodes can fetch what they need anonymously. Only the workstation that renders an update needs access to the private chart release.
+
+## Reproduce the manifests
+
+From the repository root, using Helm 3:
+
+```sh
+(
+  set -eu
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  chart=harness-stable-0.3.2.tgz
+  gh release download v0.3.1 --repo scubbo/harness-stable --pattern "$chart" --dir "$tmp"
+  (cd "$tmp" && printf '%s  %s\n' a88bf4d3741782c8ffe5e90b5420e143213da4c38b9bd9b4a30686de1f69342b "$chart" | sha256sum -c -)
+  helm template harness-stable "$tmp/$chart" --namespace harness-stable --skip-tests \
+    --set-string 'image.tag=0.3.1@sha256:7fcb69eca75d3ad6e8cae061ceda6d77badd7db038b86bcdf093cf93dbd5a6a1' \
+    --set-string persistence.storageClassName=freenas-iscsi-csi > "$tmp/workbench.yaml"
+  git stripspace < "$tmp/workbench.yaml" > manifests/harness-stable/workbench.yaml
+)
+kubectl kustomize manifests/harness-stable |
+  kubectl --context default -n harness-stable apply --dry-run=server -f -
+```
+
+The claim survives Argo pruning and application deletion. It contains the Board, conversations, configuration, and worker state. Take a storage-consistent snapshot or stop the workload before copying SQLite data. The Kubernetes Secret `harness-stable` in the same namespace supplies `gateway-key`, `admin-token`, and `service-token`.
+
+## Verify after Argo syncs
+
+```sh
+kubectl --context default -n harness-stable rollout status deployment/harness-stable
+kubectl --context default -n harness-stable port-forward svc/harness-stable 8080:80
+```
+
+Open `http://localhost:8080` and sign in with the operator token. Send `ask Eval creator | Give one observable test for an empty form`. Verify that Activity contains a completed assignment, the worker's reply, and its delivery receipt. This exercises Vercel AI Gateway; `roster` alone does not.
