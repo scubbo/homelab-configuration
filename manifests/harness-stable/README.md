@@ -1,8 +1,16 @@
 # Harness Stable
 
-Argo CD reads `workbench.yaml` from this directory. It contains the Deployment, internal Service, and volume claim rendered from release `v0.3.1` (Helm chart `0.3.2`). Both Argo and the nodes can fetch what they need anonymously. Only the workstation that renders an update needs access to the private chart release.
+This directory on `main` is the reviewed base for the Deployment, internal Service and volume claim. Argo CD reads the rendered `workbench.yaml` at the same path on `deploy/harness-stable`. That branch contains only this app's generated resources.
 
-## Reproduce the manifests
+## Automatic image updates
+
+After an application merge passes its tests, the publisher builds both CPU architectures and promotes the image index to `ghcr.io/scubbo/harness-stable:main`. The [homelab promotion workflow](../../.github/workflows/harness-stable.yml) checks that tag every 15 minutes, when the base or promotion code changes on `main`, or on manual dispatch. GitHub can delay scheduled jobs. A failed build or registry lookup leaves the prior deployment in place.
+
+The workflow renders the reviewed base with the verified index digest, then commits to `deploy/harness-stable` only when the resulting workload differs. Argo reconciles that commit; the pods use the digest rather than relying on a mutable tag. GitHub Actions uses this repository's job token. The deployment branch is a production input: trust its writers as deployers. Edit the base on reviewed `main`; manual edits to the generated file will be replaced. The cluster needs neither GitHub credentials for this app nor access to the private chart.
+
+For a rollback, find the last working `sha256:…` in the deployment branch history. Change `IMAGE_REF` in the promotion workflow from `main` to that digest via a PR. Merging the pin triggers promotion and holds that version across scheduled runs. Restore `main` through review to resume continuous updates. To diagnose a stalled update, compare the application image-build run, the homelab promotion run, the `deploy/harness-stable` commit, and the revision and health of the `harness-stable` Argo application, in that order.
+
+## Reproduce the reviewed base manifests
 
 From the repository root, using Helm 3:
 

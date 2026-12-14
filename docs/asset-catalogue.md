@@ -19,7 +19,7 @@ Do **not** store secret material, private keys, API tokens, recovery codes, or c
 | TrueNAS storage hosts (`rassigma.avril`, `rasnu2.avril`) | NFS/iSCSI storage for Kubernetes | Manual appliance configuration and democratic-csi | Kubernetes uses `freenas-nfs-csi` and `freenas-iscsi-csi`; credentials are not stored in this repository. |
 | Jellyfin proxy | Internet-facing EC2 reverse proxy for Jellyfin and Seerr | `non-k8s-iac/aws-cloudformation/jellyfin-proxy/` | Stack `jellyfin-proxy-replacement` currently uses instance `i-0887ba1714b7bed76` and Elastic IP `34.231.142.91`. It accepts the Tailscale route to `192.168.1.0/24` and proxies through Traefik. Use AWS SSM Session Manager, never public SSH. NPM admin access is an SSM port-forward to local port 8181. NPM state is encrypted EBS data with AWS Backup. |
 | Seerr | Jellyfin movie and TV request service | `app-of-apps/seerr.jsonnet` and official Seerr chart | Runs in namespace `seerr` with an iSCSI config PVC. See `docs/seerr.md` for private initialization, integration keys, and recovery. PVC backup and restore must be verified. |
-| Harness Stable | Private AI workbench | `app-of-apps/harness-stable.jsonnet` | Access through a port-forward to its internal Service. Its [5 GiB iSCSI volume](../manifests/harness-stable/) holds the Board, configuration, and worker state. |
+| Harness Stable | Private AI workbench | `app-of-apps/harness-stable.jsonnet` tracks `deploy/harness-stable` | The [promotion workflow and rollback procedure](../manifests/harness-stable/) pin tested images to the reviewed base. Access the internal Service by port-forward. The retained 5 GiB iSCSI volume holds the Board, configuration, and worker state. |
 
 ## Domains and public exposure
 
