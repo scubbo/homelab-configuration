@@ -1,0 +1,219 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: harness-stable
+spec:
+  ports:
+  - name: http
+    port: 80
+    targetPort: web
+  selector:
+    app.kubernetes.io/instance: harness-stable
+  type: ClusterIP
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    helm.sh/resource-policy: keep
+  name: harness-stable-data
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: freenas-iscsi-csi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: harness-stable
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: harness-stable
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: harness-stable
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - args:
+        - web
+        env:
+        - name: HARNESS_STABLE_HOME
+          value: /data/harness
+        - name: HARNESS_MODEL
+          value: openai/gpt-6-luna-fast
+        - name: HARNESS_EFFORT
+          value: provider-default
+        - name: HARNESS_SERVICE_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: service-token
+              name: harness-stable
+        - name: HARNESS_ADMIN_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: admin-token
+              name: harness-stable
+        image: ghcr.io/scubbo/harness-stable:0.3.1@sha256:7fcb69eca75d3ad6e8cae061ceda6d77badd7db038b86bcdf093cf93dbd5a6a1
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: web
+          periodSeconds: 30
+        name: web
+        ports:
+        - containerPort: 8080
+          name: web
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: web
+          periodSeconds: 10
+        resources:
+          limits:
+            memory: 1Gi
+          requests:
+            cpu: 50m
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - mountPath: /data
+          name: state
+      - args:
+        - foreman
+        env:
+        - name: HARNESS_STABLE_HOME
+          value: /data/harness
+        - name: HARNESS_MODEL
+          value: openai/gpt-6-luna-fast
+        - name: HARNESS_EFFORT
+          value: provider-default
+        - name: HARNESS_SERVICE_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: service-token
+              name: harness-stable
+        - name: AI_GATEWAY_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: gateway-key
+              name: harness-stable
+              optional: true
+        image: ghcr.io/scubbo/harness-stable:0.3.1@sha256:7fcb69eca75d3ad6e8cae061ceda6d77badd7db038b86bcdf093cf93dbd5a6a1
+        imagePullPolicy: IfNotPresent
+        name: foreman
+        readinessProbe:
+          exec:
+            command:
+            - node
+            - -e
+            - fetch('http://127.0.0.1:2000/eve/v1/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))
+          periodSeconds: 10
+          timeoutSeconds: 4
+        resources:
+          limits:
+            memory: 1Gi
+          requests:
+            cpu: 50m
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - mountPath: /data
+          name: state
+        - mountPath: /app/.eve/.workflow-data
+          name: state
+          subPath: foreman-world
+      - args:
+        - worker
+        env:
+        - name: HARNESS_STABLE_HOME
+          value: /data/harness
+        - name: HARNESS_MODEL
+          value: openai/gpt-6-luna-fast
+        - name: HARNESS_EFFORT
+          value: provider-default
+        - name: HARNESS_SERVICE_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: service-token
+              name: harness-stable
+        - name: AI_GATEWAY_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: gateway-key
+              name: harness-stable
+              optional: true
+        image: ghcr.io/scubbo/harness-stable:0.3.1@sha256:7fcb69eca75d3ad6e8cae061ceda6d77badd7db038b86bcdf093cf93dbd5a6a1
+        imagePullPolicy: IfNotPresent
+        name: worker
+        readinessProbe:
+          exec:
+            command:
+            - node
+            - -e
+            - fetch('http://127.0.0.1:2001/eve/v1/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))
+          periodSeconds: 10
+          timeoutSeconds: 4
+        resources:
+          limits:
+            memory: 1Gi
+          requests:
+            cpu: 50m
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - mountPath: /data
+          name: state
+        - mountPath: /app/worker/.eve/.workflow-data
+          name: state
+          subPath: worker-world
+      initContainers:
+      - command:
+        - /bin/sh
+        - -ec
+        - mkdir -p /data/harness /data/foreman-world /data/worker-world
+        image: ghcr.io/scubbo/harness-stable:0.3.1@sha256:7fcb69eca75d3ad6e8cae061ceda6d77badd7db038b86bcdf093cf93dbd5a6a1
+        imagePullPolicy: IfNotPresent
+        name: prepare-state
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - mountPath: /data
+          name: state
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 45
+      volumes:
+      - name: state
+        persistentVolumeClaim:
+          claimName: harness-stable-data
