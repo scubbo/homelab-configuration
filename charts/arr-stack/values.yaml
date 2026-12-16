@@ -37,6 +37,7 @@ service:
   type: ClusterIP
   sonarrPort: 8989
   radarrPort: 7878
+  bazarrPort: 6767
   lidarrPort: 8686
   readarrPort: 8787
   prowlarrPort: 9696
@@ -106,6 +107,17 @@ radarr:
     limits:
       cpu: 1
       memory: 1Gi
+
+bazarr:
+  enabled: true
+  tag: "v1.6.3-ls377"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 2
+      memory: 2Gi
 
 lidarr:
   enabled: true
