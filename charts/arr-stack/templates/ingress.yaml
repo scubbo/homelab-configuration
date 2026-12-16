@@ -45,6 +45,18 @@ spec:
                 name: {{ include "arr-stack.fullname" . }}-radarr
                 port:
                   number: {{ .Values.service.radarrPort }}
+    {{- if .Values.bazarr.enabled }}
+    - host: bazarr.avril
+      http:
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: {{ $fullName }}-bazarr
+                port:
+                  number: {{ .Values.service.bazarrPort }}
+    {{- end }}
     - host: lidarr.avril
       http:
         paths:

@@ -1,0 +1,129 @@
+{{ if .Values.bazarr.enabled }}
+{{- $name := printf "%s-bazarr" (include "arr-stack.fullname" .) }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}-config-iscsi-pvc
+spec:
+  storageClassName: "freenas-iscsi-csi"
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "arr-stack.labels" . | nindent 4 }}
+    app.kubernetes.io/component: bazarr
+spec:
+  # Only one Bazarr process can own the SQLite database during an upgrade.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "arr-stack.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: bazarr
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "arr-stack.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: bazarr
+    spec:
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: bazarr
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "lscr.io/linuxserver/bazarr:{{ .Values.bazarr.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 6767
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /api/system/ping
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /api/system/ping
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
+            - name: TZ
+              value: "America/Los_Angeles"
+          resources:
+            {{- toYaml .Values.bazarr.resources | nindent 12 }}
+          volumeMounts:
+            - mountPath: /config
+              name: bazarr-config
+            - mountPath: /data/media/tv
+              subPath: media/tv
+              name: truenas-data
+            - mountPath: /data/media/movies
+              subPath: media/movies
+              name: truenas-data
+      volumes:
+        - name: bazarr-config
+          persistentVolumeClaim:
+            claimName: {{ $name }}-config-iscsi-pvc
+        - name: truenas-data
+          persistentVolumeClaim:
+            claimName: {{ include "arr-stack.fullname" . }}-truenas-data-pvc
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "arr-stack.labels" . | nindent 4 }}
+    app.kubernetes.io/component: bazarr
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.bazarrPort }}
+      targetPort: http
+      protocol: TCP
+  selector:
+    {{- include "arr-stack.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: bazarr
+{{ end }}
