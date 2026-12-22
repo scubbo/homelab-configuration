@@ -35,5 +35,9 @@ Scattered TODOs that either don't belong in any particular application, or that 
 - [X] Auto-purge Cloudflare cache after publishing a new blog entry (ArgoCD PostSync hook in blog-deployment repo)
 - [ ] Implement selective Cloudflare cache purging (purge only changed URLs instead of everything)
 - [ ] Investigate network-booting the Pis (to avoid SD card failures and simplify node rebuilds)
+- [ ] Investigate and document how to configure the UniFi AP AC Pro and recover admin access.
+  - Find out whether the mobile app manages the access point directly or through a UniFi controller.
+  - Document how to regain access if the login details are lost. Keep credentials out of Git.
+  - Record how to configure both Wi-Fi bands and inspect channel utilization when Wi-Fi slows down.
 - [X] Build a general Homelab Health Dashboard in Grafana - single pane for service uptime, node health, storage, download pipeline (SABnzbd speed/queue), VPN tunnel health, cert expiry (see `charts/homelab-health/`)
 - [ ] Split node vs pod DNS: keep Tailscale-managed resolv.conf on nodes, but point kubelet at a clean resolv.conf (no ts.net search domain) via `kubelet-arg: ["resolv-conf=/etc/rancher/k3s/pod-resolv.conf"]` on epsilon+culex, then remove the ndots:1 workaround from arr-stack pods
