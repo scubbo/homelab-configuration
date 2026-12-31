@@ -68,7 +68,7 @@ Before executing it, inspect the CloudFormation change set and confirm it create
 After the instance has registered in Systems Manager:
 
 1. Create an SSM port-forward to NPM and browse to `http://127.0.0.1:8181`.
-2. Complete the NPM initial setup. Create the `jellyfin.scubbo.org` Proxy Host with the verified Tailscale upstream.
+2. Complete the NPM initial setup. Create the `jellyfin.scubbo.org` Proxy Host with the verified Tailscale upstream. Apply the [shared response limit](#shared-response-limit).
 3. Request a Let's Encrypt certificate through NPM for `jellyfin.scubbo.org`, enable HTTP/2 and Force SSL, and leave HSTS disabled until normal Jellyfin clients have been tested.
 4. Change the DNS-only Cloudflare `A` record to the replacement stack's `ElasticIpAddress` output. Never enable the Cloudflare proxy.
 5. From an external network, test a Jellyfin login and representative stream at `https://jellyfin.scubbo.org/web/`.
@@ -143,6 +143,21 @@ Before changing public DNS, validate this exact request through SSM:
 ```bash
 curl --fail --location --connect-timeout 10 --max-time 30 http://jellyfin.avril/
 ```
+
+## Shared response limit
+
+NPM includes [server_proxy.conf](server_proxy.conf) in every proxy host, including Jellyfin and Seerr. The setting keeps response buffers in memory and prevents temporary files for uncached responses. Concurrent video streams can otherwise fill the EC2 root disk.
+
+The file lives on the encrypted state volume. On a fresh installation or restore, open an SSM session on the proxy. Make sure that `/srv/npm` is mounted. Compare `/srv/npm/data/nginx/custom/server_proxy.conf` with the file in this directory. If the file is missing, create the `custom` directory and copy the file there. Preserve any unrelated directives in an existing file.
+
+Test the configuration before a graceful reload:
+
+```bash
+sudo docker compose -f /etc/docker/compose.yaml exec -T nginx-proxy-manager nginx -t &&
+  sudo docker compose -f /etc/docker/compose.yaml exec -T nginx-proxy-manager nginx -s reload
+```
+
+Active requests finish with their original settings. Test both public sites. Play a video at original quality while another client streams. Look for `buffered to a temporary file` and `No space left on device` in `/srv/npm/data/logs/proxy-host-*_error.log`. To roll back, remove only `proxy_max_temp_file_size 0;` from the custom file and repeat the test and reload.
 
 ## Seerr upstream
 
