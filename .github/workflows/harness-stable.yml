@@ -1,0 +1,48 @@
+name: Promote tested Harness Stable image
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - manifests/harness-stable/**
+      - scripts/promote-harness-stable.sh
+      - .github/workflows/harness-stable.yml
+concurrency:
+  group: harness-stable-rollout
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {ref: main, persist-credentials: false}
+      - name: Resolve and verify the public image index
+        id: image
+        env:
+          IMAGE_REF: main
+        run: |
+          set -euo pipefail
+          repo=scubbo/harness-stable
+          token=$(curl -fsS --retry 3 "https://ghcr.io/token?service=ghcr.io&scope=repository:$repo:pull" | jq -er .token)
+          index="$RUNNER_TEMP/harness-index.json"
+          curl -fsS --retry 3 -H "Authorization: Bearer $token" \
+            -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' \
+            "https://ghcr.io/v2/$repo/manifests/$IMAGE_REF" -o "$index"
+          jq -e '[.manifests[].platform | select(.os=="linux") | .architecture] |
+            (index("amd64") != null and index("arm64") != null)' "$index"
+          digest="sha256:$(sha256sum "$index" | cut -d' ' -f1)"
+          [[ "$IMAGE_REF" == main || "$IMAGE_REF" == "$digest" ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {ref: deploy/harness-stable, path: output}
+      - name: Commit the rendered workload if it changed
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          git -C output config user.name 'github-actions[bot]'
+          git -C output config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          bash scripts/promote-harness-stable.sh "$DIGEST" output
