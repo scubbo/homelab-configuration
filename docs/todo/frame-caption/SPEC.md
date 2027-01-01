@@ -29,7 +29,8 @@ Then remove the published copy. A rename creates a separate publication.
 ## Configuration
 
 The job reads `pipeline.yaml` from the app root on each run. Paths start
-at the app root. The example shows the default caption settings:
+at the app root. The examples show the preferred settings. The
+`banner_transparency` field is optional for v1.
 
 ```yaml
 inbox: /inbox
@@ -57,9 +58,17 @@ banner_transparency: 40
 One last swim before sundown.
 ```
 
-The percentages range from 0 (solid) to 100 (invisible). Only the background
-uses this value. The text stays opaque. The renderer uses a contrasting text
-color and a narrow outline for busy backgrounds.
+### Banner transparency (optional for v1)
+
+Decide during implementation based on the effort to render the actual
+image in Pillow. The YAML field and mockup do not make transparency a
+release requirement. If blending complicates the renderer, ship a solid
+banner and defer the field. Omit it from the shipped examples in that case.
+
+If straightforward, blend the banner into the photo before drawing the text.
+Keep the text fully opaque. Default to 40% transparency (60% opacity).
+Accept percentages from 0 (solid) to 100 (invisible) in the pipeline and
+per-photo frontmatter.
 
 ![Landscape and portrait layout study at 40% banner transparency](lower-third.svg)
 
@@ -95,8 +104,8 @@ Only the storage layer handles credentials. The pipeline processes one photo at 
    Use Pillow to run the configured processors in order. Each accepts an
    image and read-only context and returns an image. A registry maps names
    to trusted processors shipped in the container. YAML cannot import code.
-6. The caption processor builds a transparent overlay and composites it
-   onto the image. A missing or empty caption passes the image through.
+6. The caption processor draws the banner and text over the image.
+   A missing or empty caption passes the image through.
    Encode the result once as a JPEG without GPS or other source metadata.
 7. Replace the reserved cache JPEG beside the original. Publish the same
    bytes to the dedicated output folder. Use revision checks to detect
@@ -150,6 +159,7 @@ During development, review actual rendered landscape and portrait images
 before finalizing the default. Review changes to the YAML with examples.
 
 Use real files to test caption arrival, edits, missing inputs, invalid
-settings, wrapping, orientation, transparency, cache reuse and recovery.
+settings, wrapping, orientation, cache reuse and recovery.
+If v1 supports transparency, test the banner blend and text opacity separately.
 Test the container and rendered Helm resources before deployment.
 Use the real app folder for the separate Dropbox and frame acceptance test.
