@@ -6,7 +6,7 @@ a pinned container image before the schedule can run.
 
 ## Prepare the worker
 
-On the Mac, follow the Dropbox instructions in `~/Code/frame-caption/README.md`.
+On the Mac, follow the [Dropbox setup instructions](https://github.com/scubbo/frame-caption#dropbox).
 Use the dedicated App Folder grant. Do not reuse the backup token.
 Run a local scan with a disposable photo in the app folder.
 
@@ -17,15 +17,10 @@ the caption under the same filename. If either test fails, keep the job suspende
 
 ## Install on k3s
 
-1. In the worker repository, sign in to GHCR with Docker.
-2. Publish the tested image with a unique release tag:
-
-   ```sh
-   docker buildx build --platform linux/amd64 --push -t ghcr.io/scubbo/frame-caption:<release> .
-   ```
-
-3. Make sure that the cluster can pull the package. The chart assumes public read access.
-4. Set `image.digest` in `values.yaml` to the registry digest, including `sha256:`.
+1. Open the [Publish image workflow](https://github.com/scubbo/frame-caption/actions/workflows/image.yml) for the intended worker commit on `main`.
+2. Make sure that the build, tests and publication succeeded.
+3. Copy the `sha256:` digest from the `Publish to GitHub Container Registry` step into `image.digest` in `values.yaml`.
+4. Make sure that the [container package](https://github.com/scubbo/frame-caption/pkgs/container/frame-caption) allows public pulls.
 5. Submit the suspended chart and app definition for Git review.
 6. After ArgoCD creates the namespace, make sure that `kubectl` points at the homelab:
 
