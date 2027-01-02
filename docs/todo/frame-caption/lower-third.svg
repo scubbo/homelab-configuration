@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1140" height="610" viewBox="0 0 1140 610" role="img" aria-labelledby="title desc">
+  <title id="title">Lower-third caption design for landscape and portrait photos</title>
+  <desc id="desc">A sunset over the ocean with one line of white text on a navy band. The portrait version wraps to two lines.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#597ba4"/><stop offset=".55" stop-color="#ef9a88"/><stop offset="1" stop-color="#ffcf83"/>
+    </linearGradient>
+    <linearGradient id="ocean" x2="0" y2="1">
+      <stop stop-color="#a9838a"/><stop offset=".5" stop-color="#356783"/><stop offset="1" stop-color="#193955"/>
+    </linearGradient>
+    <g id="coast">
+      <rect width="640" height="266" fill="url(#sky)"/>
+      <circle cx="393" cy="219" r="38" fill="#fff3c4"/>
+      <path fill="#ffd0a4" opacity=".52" d="M0 109 Q114 106 142 121 L263 129 0 125 Z M489 136 Q545 126 574 129 L640 111 V138 Z"/>
+      <path fill="none" stroke="#464665" stroke-width="2.5" stroke-linecap="round" d="M240 150q7 -1 12 5q5 -8 12 -9 M274 131q5 -2 9 3q3 -6 9 -7"/>
+      <path fill="#836480" d="M0 196L93 180 179 227 205 224 305 253 342 266H0Z M490 266L579 229 640 220V266Z"/>
+      <rect y="266" width="640" height="214" fill="url(#ocean)"/>
+      <path stroke="#ffd59e" fill="none" stroke-width="3" opacity=".85" d="M352 270h85m-65 6h41m-63 7h75m-49 7h24m-35 11h76m-95 8h58m-40 8h38m-13 10h48m-77 3h19m-10 12h48m-33 14h16m-4 12h37"/>
+      <path fill="#414369" d="M0 170L60 172 114 205 164 218 210 257 285 278 247 290H0Z M640 228L570 245 512 275 640 277Z"/>
+      <path stroke="#b8cfdb" fill="none" stroke-width="2" opacity=".55" d="M15 304h90m-15 19h104m-39 3h21m18 -27h33m-10 40h60m19 -44h15m159 30h56m-32 -26h132m-9 46h-50m-440 26h220m-145 13h58m210 -14h73"/>
+      <path fill="#182d48" d="M0 277L87 319 142 385 263 428 340 480H0Z M640 324L567 364 514 380 461 426 366 480H640Z"/>
+      <path stroke="#283249" stroke-width="2" d="M309 303V248"/>
+      <path fill="#fff0d1" d="M305 257L277 299H305Z M313 266V299H328Z"/>
+      <path fill="#29314d" d="M274 303H332L324 311H282Z"/>
+    </g>
+  </defs>
+  <rect width="1140" height="610" fill="#f6f4ef"/>
+  <g fill="#31415b" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" letter-spacing="2">
+    <text x="48" y="49">LANDSCAPE</text>
+    <text x="732" y="49">PORTRAIT</text>
+  </g>
+  <g font-family="Noto Sans, Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" fill="white">
+    <g transform="translate(48 78)">
+      <use xlink:href="#coast"/>
+      <rect y="408" width="640" height="72" fill="#142138" fill-opacity=".6"/>
+      <text x="320" y="450" font-size="23">One last swim before sundown.</text>
+    </g>
+    <svg x="732" y="78" width="360" height="480" viewBox="0 0 360 480" overflow="hidden">
+      <use xlink:href="#coast" x="-146"/>
+      <rect y="397" width="360" height="83" fill="#142138" fill-opacity=".6"/>
+      <text x="180" y="431" font-size="17.3">One last swim before sundown,</text>
+      <text x="180" y="453" font-size="17.3">then ice cream on the pier.</text>
+    </svg>
+  </g>
+</svg>

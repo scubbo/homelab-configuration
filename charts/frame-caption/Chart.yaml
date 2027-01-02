@@ -1,0 +1,4 @@
+apiVersion: v2
+name: frame-caption
+description: Publish captioned photos to the Pix-Star Dropbox album
+version: 0.1.0

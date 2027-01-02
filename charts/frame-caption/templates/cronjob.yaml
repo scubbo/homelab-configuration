@@ -1,0 +1,60 @@
+{{- if and (not .Values.suspend) (not (regexMatch "^sha256:[a-f0-9]{64}$" .Values.image.digest)) }}
+{{- fail "Pin image.digest before enabling frame-caption" }}
+{{- end }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: frame-caption
+spec:
+  schedule: {{ .Values.schedule | quote }}
+  suspend: {{ .Values.suspend }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 90
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 900
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          nodeSelector:
+            kubernetes.io/arch: amd64
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: frame-caption
+              image: "{{ .Values.image.repository }}{{ if .Values.image.digest }}@{{ .Values.image.digest }}{{ else }}:unconfigured{{ end }}"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  cpu: "1"
+                  memory: 768Mi
+              volumeMounts:
+                - name: dropbox
+                  mountPath: /run/dropbox
+                  readOnly: true
+          volumes:
+            - name: dropbox
+              secret:
+                secretName: {{ .Values.secretName | quote }}
+                defaultMode: 0440
+                items:
+                  - key: app-key
+                    path: app-key
+                  - key: refresh-token
+                    path: refresh-token

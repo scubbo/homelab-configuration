@@ -1,0 +1,6 @@
+schedule: "*/2 * * * *"
+suspend: true
+image:
+  repository: ghcr.io/scubbo/frame-caption
+  digest: "sha256:d334d85d1066e5f6079bb24b90626d982f686fb588df8add782ea576802c5e1e"
+secretName: frame-caption-dropbox
