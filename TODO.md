@@ -29,6 +29,9 @@ Scattered TODOs that either don't belong in any particular application, or that 
 - [ ] Set up Renovate for automated dependency updates (see https://docs.renovatebot.com/ - consider GitHub App for simplicity or self-hosted CronJob for full control)
 - [~] Set up SSO via Authentik (ArgoCD done, Jellyfin/Grafana/others pending)
 - [X] Fully backup and test k3s HA Postgres cluster (see [docs/k3s-ha-postgres/](docs/k3s-ha-postgres/))
+- [ ] Set up recursive TrueNAS snapshots for the whole `high-resiliency` pool on `galactus.avril`.
+  - Review storage growth, retention and overlap with the Mindwtr backup schedule.
+  - Test recovery on an isolated clone.
 - [ ] Configure CloudNative-PG scheduled backups to S3/MinIO for Immich and Authentik databases
 - [ ] Migrate standalone PostgreSQL apps to CloudNative-PG
 - [ ] Investigate storing democratic-csi Helm values partially in git (non-secret config) with secrets injected separately (Vault, sealed-secrets, or Helm --set flags)
