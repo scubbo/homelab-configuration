@@ -22,6 +22,7 @@ Do **not** store secret material, private keys, API tokens, recovery codes, or c
 | Jellyfin proxy | Internet-facing EC2 reverse proxy for Jellyfin and Seerr | `non-k8s-iac/aws-cloudformation/jellyfin-proxy/` | Stack `jellyfin-proxy-replacement` currently uses instance `i-0887ba1714b7bed76` and Elastic IP `34.231.142.91`. It accepts the Tailscale route to `192.168.1.0/24` and proxies through Traefik. Use AWS SSM Session Manager, never public SSH. NPM admin access is an SSM port-forward to local port 8181. NPM state is encrypted EBS data with AWS Backup. Restore the [shared response limit](../non-k8s-iac/aws-cloudformation/jellyfin-proxy/README.md#shared-response-limit) with that state to prevent video streams from filling the root disk. |
 | Seerr | Jellyfin movie and TV request service | `app-of-apps/seerr.jsonnet` and official Seerr chart | Runs in namespace `seerr` with an iSCSI config PVC. See `docs/seerr.md` for private initialization, integration keys, and recovery. PVC backup and restore must be verified. |
 | Harness Stable | Private AI workbench | `app-of-apps/harness-stable.jsonnet` | Access through a port-forward to its internal Service. Its [5 GiB iSCSI volume](../manifests/harness-stable/) holds the Board, configuration, and worker state. |
+| Mindwtr trial | Private task sync and capture API | `app-of-apps/mindwtr.jsonnet` | [Operator runbook](../manifests/mindwtr/README.md). Loopback only via port-forward. The protected `mindwtr-data` claim holds the full Cloud directory on 1 GiB of iSCSI storage. |
 
 ## Domains and public exposure
 
@@ -45,6 +46,7 @@ Do **not** store secret material, private keys, API tokens, recovery codes, or c
 | Jellyfin metrics API key | Kubernetes Secret `jellyfin/jellyfin-metrics-api-key` | Jellyfin metrics exporter | Rotate in Jellyfin and update the Kubernetes Secret together. |
 | Seerr integration credentials and database | Seerr `seerr-config` PVC | Seerr, Jellyfin, Sonarr, Radarr, Gmail, Telegram after setup | Enter credentials through the setup UI, not Git. Treat PVC backups as sensitive; verify restore and rotate keys at their issuing services if compromised. |
 | Harness Stable credentials | Kubernetes Secret `harness-stable/harness-stable` | Workbench, foreman, and worker | The Gateway credential and the distinct operator and service tokens stay in Kubernetes. Restart the Deployment after rotation. |
+| Mindwtr credentials | Manual Secrets `mindwtr/mindwtr-auth` and `mindwtr/mindwtr-backup` | Cloud and restic respectively | Keep separate recovery copies in the password manager. Preserve the Cloud account key during rotation. Restart Cloud after a change. |
 | VPN credentials | Kubernetes Secrets `vpn/gluetun-protonvpn` and `arr-stack/gluetun-protonvpn` | Gluetun | Planned migration to Vault/secret operator remains documented in `docs/todo/vault-to-k8s-secrets.md`. |
 | Kubernetes/ArgoCD administrative credentials | Kubernetes Secrets in `argocd` and k3s configuration | ArgoCD and cluster operators | See `agentic-investigations/2026-07-12-argocd-apps-unknown-expired-cert-and-pat.md` for certificate/PAT expiry behaviour. |
 
@@ -53,6 +55,7 @@ Do **not** store secret material, private keys, API tokens, recovery codes, or c
 | Asset | Coverage | Notes |
 | --- | --- | --- |
 | Kubernetes services | Prometheus, Blackbox Exporter, Alertmanager | Ingress discovery covers Traefik endpoints. Verify exporter CPU throttling, memory, restarts and probe success after capacity changes. |
+| Mindwtr recovery | `mindwtr-backup` CronJob, suspended pending setup. Manual TrueNAS [snapshot task](../manifests/mindwtr/README.md#protect-the-backup-repository). | The encrypted restic repository uses `galactus.avril:/mnt/high-resiliency/mindwtr-backups`. Restrict NFS to `epsilon` and `culex`. Retain daily snapshots of this dataset for 14 days. Require an isolated restore before personal data. Monitor pod readiness, space and job success. |
 | Jellyfin public HTTPS endpoint | Dedicated static Blackbox probe | Independently probes `https://jellyfin.scubbo.org/web/`; generic Ingress discovery excludes the public hostname because it now traverses the EC2 proxy. Includes availability and certificate-expiry alerts. |
 | Seerr public HTTPS endpoint | Dedicated static Blackbox probe | Probes `https://seerr.scubbo.org` through the public proxy with certificate validation; verify availability and certificate-expiry metrics after deployment. |
 | Jellyfin proxy state | AWS Backup recovery point and deletion snapshots | Isolated restoration drill passed on 2026-10-05. Repeat after material changes to backup, storage, NPM, or recovery infrastructure. |
