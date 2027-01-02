@@ -1,0 +1,8 @@
+[Unit]
+Description=Publish captioned photos to Dropbox
+
+[Service]
+Type=oneshot
+TimeoutStartSec=15min
+UMask=0077
+ExecStart=/usr/bin/bash %h/.local/lib/frame-caption/sync.sh Dropbox-Obsidian:FrameCaption

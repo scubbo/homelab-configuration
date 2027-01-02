@@ -1,5 +1,9 @@
 # Frame caption deployment
 
+The [epsilon timer](../../non-k8s-iac/frame-caption/) runs the homelab
+pipeline. Keep this chart suspended. The steps below apply only to a
+separate deployment with a dedicated Dropbox App Folder.
+
 The [design](../../docs/todo/frame-caption/SPEC.md) describes the Dropbox
 folders and the two Pix-Star albums. The chart starts suspended. It requires
 a pinned container image before the schedule can run.
