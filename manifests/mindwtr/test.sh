@@ -50,4 +50,18 @@ kubectl kustomize manifests/mindwtr | yq -o=json '.' - | jq -es '
     "backup must start suspended with a read-only source and separate destination") |
   true
 ' >/dev/null
+
+# The operator runs the drill outside ArgoCD. It must never mount live data.
+yq -o=json '.' manifests/mindwtr/restore-test.yaml | jq -e '
+  .metadata.namespace == "mindwtr" and .kind == "Pod" and
+  .spec.automountServiceAccountToken == false and
+  (.spec.volumes | all(has("persistentVolumeClaim") or has("hostPath") | not)) and
+  (.spec.volumes | any(.name == "scratch" and .emptyDir.medium == "Memory")) and
+  (.spec.volumes | any(.nfs.readOnly and .nfs.path == "/mnt/high-resiliency/manual-nfs/backups/mindwtr")) and
+  (.spec.initContainers[0].args | index("--verify") != null and index("--no-lock") != null) and
+  (.spec.containers[0].args | index("127.0.0.1") != null) and
+  all(.spec.initContainers[], .spec.containers[];
+    (.image | test("@sha256:[0-9a-f]{64}$")) and
+    any(.volumeMounts[]; .name == "scratch" and .mountPath == "/restore"))
+' >/dev/null
 echo "Mindwtr isolation and recovery checks passed."
