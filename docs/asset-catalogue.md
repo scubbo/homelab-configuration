@@ -15,6 +15,7 @@ Do **not** store secret material, private keys, API tokens, recovery codes, or c
 | `epsilon` | Kubernetes control-plane and workload node | k3s | Cluster endpoint: `https://epsilon:6443`. |
 | `culex` | Kubernetes workload node | k3s | Fedora Linux node. |
 | `rasnu1` | Kubernetes workload node | k3s | Debian Linux node. |
+| `alpha.avril` (`192.168.1.219`) | Gaming PC with Ubuntu on WSL2 | [Manual Windows configuration](../alpha/README.md#ssh-access) and external-dns | `ssh alpha.avril` reaches Ubuntu through Windows port 22 and WSL port 2222. For [recovery](../agentic-investigations/2027-01-02-alpha-ssh.md#restore-ubuntu-access), `ssh -p 22222 scubbo@alpha.avril` opens Windows PowerShell independently of WSL. |
 | OPNsense (`192.168.1.1`) | Router, AdGuard Home, Unbound DNS | Manual appliance configuration and external-dns | external-dns manages `*.avril` Unbound records; do not create unmanaged host overrides. |
 | Pix-Star photo frame | Slideshow from Dropbox `Public/framepics1` | Pix-Star web dashboard | The [Dropbox sync procedure](../agentic-investigations/2027-01-01-pix-star-dropbox-sync.md) covers imports and delivery. The frame's `About` screen shows the current Samba address and password. Keep photos of that screen private. |
 | Frame caption job | Publish processed photos to a separate Pix-Star album | [frame-caption chart](../charts/frame-caption/) | Starts suspended. The `frame-caption-dropbox` Secret in `frame-caption` grants access to a dedicated Dropbox App Folder. Revoke and reauthorize the app to rotate access. |
