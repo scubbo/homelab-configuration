@@ -46,7 +46,7 @@ kubectl kustomize manifests/mindwtr | yq -o=json '.' - | jq -es '
     and any($pod.volumes[]; .persistentVolumeClaim.claimName == $claim.metadata.name)
     and any($backup.volumes[]; .persistentVolumeClaim.claimName == $claim.metadata.name and .persistentVolumeClaim.readOnly)
     and any($backup.volumes[]; .nfs.server == "galactus.avril"
-      and .nfs.path == "/mnt/high-resiliency/manual-nfs/backups/mindwtr");
+      and .nfs.path == "/mnt/high-resiliency/mindwtr-backups");
     "backup must start suspended with a read-only source and separate destination") |
   true
 ' >/dev/null
@@ -57,7 +57,8 @@ yq -o=json '.' manifests/mindwtr/restore-test.yaml | jq -e '
   .spec.automountServiceAccountToken == false and
   (.spec.volumes | all(has("persistentVolumeClaim") or has("hostPath") | not)) and
   (.spec.volumes | any(.name == "scratch" and .emptyDir.medium == "Memory")) and
-  (.spec.volumes | any(.nfs.readOnly and .nfs.path == "/mnt/high-resiliency/manual-nfs/backups/mindwtr")) and
+  (.spec.volumes | any(.nfs.readOnly and .nfs.server == "galactus.avril"
+    and .nfs.path == "/mnt/high-resiliency/mindwtr-backups")) and
   (.spec.initContainers[0].args | index("--verify") != null and index("--no-lock") != null) and
   (.spec.containers[0].args | index("127.0.0.1") != null) and
   all(.spec.initContainers[], .spec.containers[];

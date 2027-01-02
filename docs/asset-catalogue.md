@@ -55,7 +55,7 @@ Do **not** store secret material, private keys, API tokens, recovery codes, or c
 | Asset | Coverage | Notes |
 | --- | --- | --- |
 | Kubernetes services | Prometheus, Blackbox Exporter, Alertmanager | Ingress discovery covers Traefik endpoints. Verify exporter CPU throttling, memory, restarts and probe success after capacity changes. |
-| Mindwtr recovery | `mindwtr-backup` CronJob, suspended pending setup | Use a dedicated encrypted restic repository on the `galactus.avril` Mindwtr export. Require an isolated restore before personal data. Monitor pod readiness, space and job success. |
+| Mindwtr recovery | `mindwtr-backup` CronJob, suspended pending setup | The [runbook](../manifests/mindwtr/README.md) uses `galactus.avril:/mnt/high-resiliency/mindwtr-backups` for encrypted restic backups. Restrict NFS to `epsilon` and `culex`. Require an isolated restore before personal data. Monitor pod readiness, space and job success. |
 | Jellyfin public HTTPS endpoint | Dedicated static Blackbox probe | Independently probes `https://jellyfin.scubbo.org/web/`; generic Ingress discovery excludes the public hostname because it now traverses the EC2 proxy. Includes availability and certificate-expiry alerts. |
 | Seerr public HTTPS endpoint | Dedicated static Blackbox probe | Probes `https://seerr.scubbo.org` through the public proxy with certificate validation; verify availability and certificate-expiry metrics after deployment. |
 | Jellyfin proxy state | AWS Backup recovery point and deletion snapshots | Isolated restoration drill passed on 2026-10-05. Repeat after material changes to backup, storage, NPM, or recovery infrastructure. |

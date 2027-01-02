@@ -69,7 +69,7 @@ spec:
     - name: repo
       nfs:
         server: galactus.avril
-        path: /mnt/high-resiliency/manual-nfs/backups/mindwtr
+        path: /mnt/high-resiliency/mindwtr-backups
         readOnly: true
     - name: password
       secret:

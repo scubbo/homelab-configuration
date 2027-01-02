@@ -27,10 +27,19 @@ kubectl -n argocd get application app-of-apps
 2. Review unrelated differences in the root application separately.
 3. Make sure that `mindwtr` is unused before the first merge.
 4. Review the default-deny policy and the absence of a Service, Ingress and host ports.
-5. Arrange a dedicated NFS export on `galactus.avril` at `/mnt/high-resiliency/manual-nfs/backups/mindwtr`.
-6. Limit the export to `epsilon` and `culex`. Map writes to UID and GID 1000.
-7. Make sure that the NAS protects the export from unrelated writers and retains independent snapshots.
-8. Review and push the branch. Merge through the normal review process.
+5. On `galactus.avril`, make sure that `k8s-user` has UID 1000 and primary GID 1000.
+6. Open Storage → Pools → `high-resiliency/mindwtr-backups` → Edit Permissions.
+7. Set the user and group to `k8s-user` on this dataset only.
+8. Give the owner read, write and execute permissions. Clear all group and other permissions (`0700`).
+9. Leave recursive changes off. If the editor shows an access control list, review it before changing permissions.
+10. Export `/mnt/high-resiliency/mindwtr-backups` over NFS with write access.
+11. Add only the node addresses of `epsilon` and `culex` to Authorized Hosts. Leave Authorized Networks empty.
+12. Set Mapall User and Mapall Group to `k8s-user`. Leave Maproot empty.
+13. Make sure that the NAS retains snapshots that the NFS clients cannot delete.
+14. Review and push the branch. Merge through the normal review process.
+
+Mapall gives every client request on the export the same identity. Mode `0700` does not distinguish those clients.
+Keep this dataset outside `manual-nfs`. The parent export there permits all hosts.
 
 The root application can deploy on merge. Wait for ArgoCD to create `mindwtr`.
 The server needs its Secret before it can start. The backup needs a separate password.
