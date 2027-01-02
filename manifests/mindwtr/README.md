@@ -35,7 +35,7 @@ kubectl -n argocd get application app-of-apps
 10. Export `/mnt/high-resiliency/mindwtr-backups` over NFS with write access.
 11. Add only the node addresses of `epsilon` and `culex` to Authorized Hosts. Leave Authorized Networks empty.
 12. Set Mapall User and Mapall Group to `k8s-user`. Leave Maproot empty.
-13. Make sure that the NAS retains snapshots that the NFS clients cannot delete.
+13. Set up the [TrueNAS snapshot task](#protect-the-backup-repository) for the backup dataset.
 14. Review and push the branch. Merge through the normal review process.
 
 Mapall gives every client request on the export the same identity. Mode `0700` does not distinguish those clients.
@@ -43,6 +43,23 @@ Keep this dataset outside `manual-nfs`. The parent export there permits all host
 
 The root application can deploy on merge. Wait for ArgoCD to create `mindwtr`.
 The server needs its Secret before it can start. The backup needs a separate password.
+
+### Protect the backup repository
+
+TrueNAS snapshots preserve the restic repository if an NFS client deletes files. They share the failure risk of the pool.
+The suspended restic job specifies 03:47 Pacific time. The snapshot schedule runs independently of the job.
+
+1. On `galactus.avril`, read the time zone under System → General.
+2. Open Tasks → Periodic Snapshot Tasks → Add.
+3. Select `high-resiliency/mindwtr-backups` as the dataset. Leave Recursive off.
+4. Set Snapshot Lifetime to 14 days. Keep the default naming schema.
+5. Choose Custom. For Pacific time, set minute `0` and hour `5` every day. For UTC, use hour `13`.
+6. Select Allow Taking Empty Snapshots and Enabled. Click Submit.
+7. After the first scheduled run, find the dataset under Storage → Snapshots.
+8. After a successful restic backup, confirm that a later snapshot covers that backup.
+
+An empty snapshot shows that the scheduler ran. It does not prove recovery. Complete the isolated restore in section 4.
+To stop the schedule, clear Enabled on this task. Preserve the snapshots for separate review.
 
 ## 2. Set up the account
 
