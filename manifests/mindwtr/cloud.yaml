@@ -1,0 +1,92 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: isolate-mindwtr
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mindwtr-data
+  annotations:
+    # The iSCSI class deletes the disk when the claim disappears.
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  storageClassName: freenas-iscsi-csi
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mindwtr
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/name: mindwtr}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: mindwtr}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [culex, epsilon]
+      containers:
+        - name: cloud
+          image: ghcr.io/dongdongbh/mindwtr-cloud:1.4.1@sha256:8c2c65b537582af7450f19347ceea181d5cd263b1afcbfa165e164b7862dca06
+          # The Compose entrypoint needs root to copy the token file.
+          # Kubernetes already mounts it with the service group.
+          command: ["bun", "/app/server.js"]
+          args: ["--host", "127.0.0.1", "--port", "8787"]
+          env:
+            - {name: NODE_ENV, value: production}
+            - {name: MINDWTR_CLOUD_DATA_DIR, value: /data/cloud}
+            - {name: MINDWTR_CLOUD_AUTH_TOKENS_FILE, value: /run/auth/tokens}
+            - {name: MINDWTR_CLOUD_CORS_ORIGIN, value: "https://mindwtr.invalid"}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          readinessProbe:
+            exec:
+              command: ["curl", "-fsS", "--max-time", "3", "http://127.0.0.1:8787/ready"]
+            timeoutSeconds: 5
+            periodSeconds: 15
+          livenessProbe:
+            exec:
+              command: ["curl", "-fsS", "--max-time", "3", "http://127.0.0.1:8787/health"]
+            timeoutSeconds: 5
+            periodSeconds: 30
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: auth, mountPath: /run/auth, readOnly: true}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: mindwtr-data}
+        - name: auth
+          secret:
+            secretName: mindwtr-auth
+            defaultMode: 0440
+            items: [{key: tokens, path: tokens}]

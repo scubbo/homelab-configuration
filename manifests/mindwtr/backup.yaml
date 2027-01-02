@@ -1,0 +1,72 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: mindwtr-backup
+spec:
+  # The NAS export, password and recovery drill require operator setup.
+  suspend: true
+  schedule: "47 3 * * *"
+  timeZone: America/Los_Angeles
+  startingDeadlineSeconds: 1800
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1800
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile: {type: RuntimeDefault}
+          affinity:
+            # ReadWriteOnce permits multiple pods only on the same node.
+            podAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - labelSelector:
+                    matchLabels: {app.kubernetes.io/name: mindwtr}
+                  topologyKey: kubernetes.io/hostname
+          containers:
+            - name: restic
+              image: restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: ["ALL"]}
+              resources:
+                requests: {cpu: 100m, memory: 128Mi}
+                limits: {cpu: "1", memory: 512Mi}
+              env:
+                - {name: RESTIC_REPOSITORY, value: /backup/repo}
+                - {name: RESTIC_PASSWORD_FILE, value: /run/backup/password}
+                - {name: RESTIC_CACHE_DIR, value: /tmp/cache}
+              command: ["/bin/sh", "-ec"]
+              args:
+                - |
+                  restic backup /data/cloud --host mindwtr --tag trial --quiet
+                  restic check --read-data
+              volumeMounts:
+                - {name: data, mountPath: /data, readOnly: true}
+                - {name: repo, mountPath: /backup}
+                - {name: password, mountPath: /run/backup, readOnly: true}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - name: data
+              persistentVolumeClaim: {claimName: mindwtr-data, readOnly: true}
+            - name: repo
+              nfs:
+                server: galactus.avril
+                path: /mnt/high-resiliency/manual-nfs/backups/mindwtr
+            - name: password
+              secret:
+                secretName: mindwtr-backup
+                defaultMode: 0440
+                items: [{key: password, path: password}]
+            - name: tmp
+              emptyDir: {medium: Memory, sizeLimit: 64Mi}
